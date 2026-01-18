@@ -1,0 +1,68 @@
+Step 1: Create Project Directory
+mkdir pr9
+cd pr9
+
+Step 2: Create namespaces.yaml
+nano namespaces.yaml
+
+Write this EXACT content
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+
+Step 3: Create pods.yaml
+nano pods.yaml
+
+Write this EXACT content
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: dev
+  labels:
+    app: frontend
+    env: dev
+spec:
+  containers:
+  - name: frontend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: prod
+  labels:
+    app: backend
+    env: prod
+spec:
+  containers:
+  - name: backend
+    image: nginx
+    ports:
+    - containerPort: 80
+
+Step 4: Apply Namespaces
+kubectl apply -f namespaces.yaml
+
+Step 5: Apply Pods
+kubectl apply -f pods.yaml
+
+Step 6: Verify Pods in All Namespaces
+kubectl get pods --all-namespaces
+
+Step 7: Filter Pods by Label
+kubectl get pods -n dev -l app=frontend
+kubectl get pods -n prod -l app=backend
+
+Step 8: Clean-up Process
+kubectl delete pods --all
+kubectl delete namespaces dev prod

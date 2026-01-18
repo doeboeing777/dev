@@ -1,0 +1,70 @@
+Step 1: Create Project Directory
+mkdir pr7
+cd pr7
+
+Step 2: Start Minikube
+minikube start
+
+Exam line
+
+Starts a local Kubernetes cluster.
+
+Step 3: Create Deployment YAML File
+nano nginx-deployment.yaml
+
+Write this EXACT content
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+Step 4: Apply the Deployment
+kubectl apply -f nginx-deployment.yaml
+
+Output (expected)
+deployment.apps/nginx-deployment created
+
+Step 5: Check Deployment Status
+kubectl get deployments
+
+Step 6: Check Pods
+kubectl get pods
+
+Step 7: Expose Deployment as a Service
+kubectl expose deployment nginx-deployment --type=NodePort --port=80
+
+Exam explanation
+
+Exposes the application outside the cluster.
+
+Step 8: Check Service
+kubectl get svc
+
+Step 9: Access the Web Application
+minikube service nginx-deployment
+
+Result
+
+Browser opens automatically
+
+Shows “Welcome to nginx!”
+
+Step 10: Clean-up Process
+kubectl delete pods --all
+kubectl delete svc --all
+kubectl delete deployments --all

@@ -1,0 +1,75 @@
+Step 1: Create Project Directory
+mkdir pr10
+cd pr10
+
+Step 2: Create deployment.yaml
+nano deployment.yaml
+
+Write this EXACT content
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+
+Step 3: Create service.yaml
+nano service.yaml
+
+Write this EXACT content
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: NodePort
+
+Step 4: Apply Deployment and Service
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+
+Step 5: Verify Resources
+kubectl get nodes
+kubectl get pods
+kubectl get svc
+kubectl get deployments
+
+Step 6: Describe Service
+kubectl describe svc nginx-service
+
+Step 7: Access the Service
+minikube service nginx-service
+
+Result
+
+Browser opens automatically
+
+Shows Welcome to nginx!
+
+Step 8: Open Kubernetes Dashboard
+minikube dashboard
+
+Step 9: Clean-up Process
+kubectl delete svc nginx-service
+kubectl delete deployment nginx-deployment

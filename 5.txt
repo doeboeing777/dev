@@ -1,0 +1,75 @@
+Step 1: Create Project Directory
+mkdir pr5
+cd pr5
+
+Step 2: Create docker-compose.yaml
+nano docker-compose.yaml
+
+Write this EXACT content
+version: '3.8'
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-ci
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
+
+Exam explanation (1 line)
+
+Docker Compose is used to define and run Jenkins container with persistent storage.
+
+Step 3: Create Dockerfile
+nano Dockerfile
+
+Write this EXACT content
+FROM jenkins/jenkins:lts
+
+USER root
+
+RUN apt-get update \
+ && apt-get install -y docker.io \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN usermod -aG docker jenkins
+
+USER jenkins
+
+Why this is needed (exam point)
+
+Installs Docker inside Jenkins container
+
+Allows Jenkins to run Docker commands
+
+Step 4: Build Jenkins Image
+sudo docker compose build
+
+Step 5: Run Jenkins using Docker Compose
+
+🔥 MOST IMPORTANT COMMAND
+
+sudo docker compose up
+
+What happens
+
+Jenkins container starts
+
+Volume is created
+
+Jenkins logs appear in terminal
+
+Step 6: Verify Jenkins Container
+sudo docker container ls
+
+Step 7: List Docker Images
+sudo docker images
+
+Step 8: Open Jenkins in Browser
+http://localhost:8080

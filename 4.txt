@@ -1,0 +1,101 @@
+PART A: Dockerized Flask Application
+Step 1: Create Project Directory
+mkdir lab4
+cd lab4
+
+Step 2: Create app.py
+nano app.py
+
+Write this code
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def hello():
+    return "hello world from container"
+
+if __name__ == '__main__':
+    app.run(host="0.0.0.0", port=5000)
+
+
+Save → CTRL+O → Enter → CTRL+X
+
+Step 3: Create requirements.txt
+nano requirements.txt
+
+Write
+Flask==2.3.3
+
+
+Save and exit.
+
+Step 4: Create Dockerfile
+nano Dockerfile
+
+Write this exactly
+FROM python:latest
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+
+Save and exit.
+
+Step 5: Build Docker Image
+sudo docker build -t program4 .
+
+Explanation (exam line)
+
+Builds Docker image for Flask application.
+
+Step 6: Run Docker Container
+sudo docker run -p 5000:5000 program4
+
+Step 7: Open Browser
+http://localhost:5000
+
+Expected Output
+hello world
+
+PART B: Push Project to GitHub using PAT
+Step 8: Generate GitHub Personal Access Token (PAT)
+
+(Explain verbally in exam)
+
+Login to GitHub
+
+Settings → Developer settings
+
+Personal access tokens → Tokens (classic)
+
+Generate new token
+
+Select scopes:
+
+✅ repo
+
+✅ workflow
+
+Copy the token (used as password)
+
+Step 9: Initialize Git Repository
+git init
+
+Step 10: Rename Branch to main
+git branch -M main
+
+Step 11: Add Files to Git
+git add .
+
+Step 12: Commit Files
+git commit -m "Initial commit"
+
+Step 13: Add Remote Repository
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+
+Step 14: Push to GitHub using PAT
+git push -u origin main

@@ -1,0 +1,88 @@
+Step 1: Create Project Directory
+mkdir pr8
+cd pr8
+
+Step 2: Create server.js
+nano server.js
+
+Write this EXACT code
+const http = require("http");
+
+const port = process.env.PORT || 3000;
+
+const server = http.createServer((req, res) => {
+  res.end("Hello from Node.js running inside Kubernetes!");
+});
+
+server.listen(port, () => {
+  console.log(`Server running at port ${port}`);
+});
+
+Step 3: Create nodejs-configmap.yaml
+nano nodejs-configmap.yaml
+
+Write this EXACT content
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nodejs-app-config
+data:
+  server.js: |
+    const http = require("http");
+
+    const port = process.env.PORT || 3000;
+
+    const server = http.createServer((req, res) => {
+      res.end("Hello from Node.js running inside Kubernetes!");
+    });
+
+    server.listen(port, () => {
+      console.log(`Server running at port ${port}`);
+    });
+
+Step 4: Create nodejs-pod.yaml
+nano nodejs-pod.yaml
+
+Write this EXACT content
+apiVersion: v1
+kind: Pod
+metadata:
+  name: program-8
+  labels:
+    app: nodejs
+spec:
+  containers:
+  - name: nodejs
+    image: node:18
+    command: ["node", "/usr/src/app/server.js"]
+    ports:
+    - containerPort: 3000
+    volumeMounts:
+    - name: app-code
+      mountPath: /usr/src/app
+  volumes:
+  - name: app-code
+    configMap:
+      name: nodejs-app-config
+
+Step 5: Apply YAML Files
+kubectl apply -f nodejs-configmap.yaml
+kubectl apply -f nodejs-pod.yaml
+
+Step 6: Describe Pod
+kubectl describe pod program-8
+
+Step 7: Access Node.js Application
+kubectl port-forward pod/program-8 3000:3000
+
+Step 8: Open Browser
+http://localhost:3000
+
+Expected Output
+Hello from Node.js running inside Kubernetes!
+
+Step 9: Clean Up Process
+kubectl delete pods --all
+kubectl delete svc --all
+kubectl delete deployments --all
+kubectl delete configmap nodejs-app-config

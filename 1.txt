@@ -1,0 +1,77 @@
+Step 1: Create Project Directory
+mkdir lab1-devops
+cd lab1-devops
+
+Step 2: Create app.py
+nano app.py
+
+
+Write this code:
+
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def hello():
+    return "hello world from container"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+
+Save → CTRL+O → Enter → CTRL+X
+
+Step 3: Create requirements.txt
+nano requirements.txt
+
+
+Write:
+
+Flask
+
+
+Save and exit.
+
+Step 4: Create Dockerfile
+nano Dockerfile
+
+
+Write this exactly:
+
+FROM python:3.9-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+LABEL maintainer="Kunal"
+LABEL version="1.0"
+COPY . .
+ENV FLASK_APP=app.py
+ENV FLASK_RUN_HOST=0.0.0.0
+ENV FLASK_RUN_PORT=5000
+EXPOSE 5000
+CMD ["flask", "run"]
+
+
+Save and exit.
+
+Step 5: (Optional) Create Virtual Environment
+python3 -m venv flenv
+
+Step 6: Activate Virtual Environment
+source flenv/bin/activate
+
+Step 7: Build Docker Image
+
+🔥 MOST IMPORTANT COMMAND
+
+sudo docker build -t pythonapp .
+
+Step 8: Run Docker Container
+sudo docker run -d -p 5000:5000 --name flask-container pythonapp
+
+Step 9: Check Running Container
+sudo docker ps
+
+Step 10: Open Browser
+http://localhost:5000
